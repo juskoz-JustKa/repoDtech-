@@ -12,6 +12,11 @@ W katalogu głównym repozytorium jest strona z prezentacją [index.html](index.
 
 Wystarczy otworzyć plik w przeglądarce. Slajdy przełącza się strzałkami albo przyciskami na dole.
 
+Wersje do pobrania (17 slajdów, ta sama treść):
+
+- [prezentacja/mikroszkolenie-ai.pptx](prezentacja/mikroszkolenie-ai.pptx) – PowerPoint, do edycji;
+- [prezentacja/mikroszkolenie-ai.pdf](prezentacja/mikroszkolenie-ai.pdf) – PDF do wydruku lub wysłania.
+
 ## Spis treści
 
 | Plik | Zawartość |
