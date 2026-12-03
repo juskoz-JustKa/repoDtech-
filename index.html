@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Mikroszkolenie AI w zespole</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: mikroszkolenie dla zespołu, spokojne i rzeczowe
+   IDEA biuletyn szkoleniowy: każdy slajd to jedna strona z tezą w tytule
+   PICTURE trasa procesu end-to-end (nagranie → repozytorium → skill → MCP/RAG → rutyna → prezentacja ze źródłami) na pierwszym slajdzie; wykres feedbacku
+   COLOUR biały, atrament #14161a, głęboki morski #0b5d63, akcent ceglany #b4472a dla problemów
+   TYPE Libre Caslon Text (tytuły) + Inter (tekst)
+   LAYOUT talia slajdów przewijana w poziomie; na laptopie tytuł u góry i dwie kolumny, na telefonie jedna kolumna */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e8eeee);--mute:light-dark(#555b61,#9fb0b2);--teal:light-dark(#0b5d63,#5fc3c9);--tint:light-dark(#e9f3f3,#13262a);--rule:light-dark(#d9dee0,#24363a);--brick:light-dark(#b4472a,#f08a6a);--brickt:light-dark(#fbece7,#2e1a15)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow:hidden}
+h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.08;letter-spacing:-.02em;margin:0 0 .5em}
+h1{font-size:clamp(34px,5vw,56px)}
+h2{font-size:clamp(28px,3.6vw,44px);max-width:22em}
+h3{font-size:18px;margin:0 0 .3em;font-weight:600}
+p{margin:0 0 .8em;max-width:68ch}
+ul{margin:0;padding-left:1.1em}
+li{margin-bottom:.45em}
+.deck{height:100%;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;height:100%;overflow-y:auto;scroll-snap-align:start;padding-top:max(4vh,24px,env(safe-area-inset-top,0px));padding-bottom:96px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+.part{display:inline-block;font-size:14px;font-weight:600;color:var(--teal);margin-bottom:10px}
+.part.p2{color:var(--ink)}
+.part.fb{color:var(--brick)}
+.lead{font-size:clamp(17px,1.6vw,20px);color:var(--mute);max-width:60ch}
+.cols{display:grid;gap:clamp(18px,3vw,40px);grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:20px}
+.c2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.box{border-top:2px solid var(--teal);padding-top:12px}
+.box.b{border-color:var(--brick)}
+.box.k{border-color:var(--ink)}
+.box p,.box li{color:var(--ink)}
+.small{font-size:14px;color:var(--mute)}
+.quote{font-family:"Libre Caslon Text",Georgia,serif;font-size:clamp(19px,2vw,24px);line-height:1.35;border-left:3px solid var(--teal);padding-left:16px;margin:18px 0;max-width:46ch}
+.quote.b{border-color:var(--brick)}
+.tint{background:var(--tint);padding:16px 18px;border-radius:4px}
+.route{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin:34px 0 10px;position:relative}
+.route::before{content:"";position:absolute;left:8%;right:8%;top:27px;height:6px;background:var(--teal);border-radius:3px}
+.stop{position:relative;text-align:center;padding:0 6px}
+.dot{width:60px;height:60px;border-radius:50%;background:var(--bg);border:6px solid var(--teal);margin:0 auto 12px;display:grid;place-items:center;font-weight:700;color:var(--teal);font-size:15px}
+.stop.on .dot{background:var(--teal);color:var(--bg)}
+.stop b{display:block;font-size:16px}
+.stop span{display:block;font-size:14px;color:var(--mute);line-height:1.35;margin-top:4px}
+.tbl{overflow-x:auto;margin-top:16px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;border-bottom:2px solid var(--ink)}
+.bars{margin-top:10px}
+.bar{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 2.5em;gap:12px;align-items:center;margin-bottom:10px;font-size:15px}
+.track{height:22px;background:var(--rule);border-radius:2px;overflow:hidden}
+.fill{height:100%;background:var(--brick)}
+.fill.g{background:var(--teal)}
+.bar .n{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;position:relative;padding-left:44px;margin-bottom:14px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--teal);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:14px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:18px}
+.term{border:1px solid var(--rule);border-radius:4px;padding:14px 16px}
+.term b{font-family:"Libre Caslon Text",Georgia,serif;font-size:22px;font-weight:400;display:block;color:var(--teal)}
+.term em{font-style:normal;font-weight:600;display:block;margin:4px 0}
+.agenda{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 18px;margin-top:12px}
+.agenda .t{font-weight:700;color:var(--teal);white-space:nowrap;font-variant-numeric:tabular-nums}
+.check li{list-style:none;position:relative;padding-left:28px}
+.check{padding:0}
+.check li::before{content:"";position:absolute;left:0;top:5px;width:14px;height:14px;border:2px solid var(--teal);border-radius:2px}
+.nav{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(5vw,16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(5vw,16px,env(safe-area-inset-left,0px));background:color-mix(in srgb,var(--bg) 92%,transparent);border-top:1px solid var(--rule);backdrop-filter:blur(6px)}
+.nav button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:4px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+.nav button:hover{background:var(--tint)}
+.nav button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.nav button:disabled{opacity:.35;cursor:default}
+.nav .prog{flex:1;height:4px;background:var(--rule);border-radius:2px;overflow:hidden}
+.nav .prog i{display:block;height:100%;background:var(--teal);width:0;transition:width .3s}
+.nav .cnt{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:760px){.route{grid-template-columns:1fr;gap:14px}.route::before{left:27px;right:auto;top:20px;bottom:20px;width:6px;height:auto}.stop{display:grid;grid-template-columns:60px minmax(0,1fr);gap:14px;text-align:left;align-items:center}.dot{margin:0}.bar{grid-template-columns:minmax(0,1fr) 2.5em}.bar .track{grid-column:1/-1;grid-row:2}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.nav button{padding:0 12px}}
+@media(prefers-reduced-motion:reduce){.deck{scroll-behavior:auto}.nav .prog i{transition:none}}
+</style>
+</head>
+<body>
+<main class="deck" id="deck" tabindex="0" aria-label="Slajdy mikroszkolenia">
+
+<section class="slide" aria-label="Start"><div class="in">
+<span class="part">Mikroszkolenie dla zespołu · na podstawie szkolenia z AI, części 1 i 2, oraz rundy feedbacku</span>
+<h1>Mniej promptów, więcej nawyków: jak wnieść agentów AI do naszej pracy</h1>
+<p class="lead">Szkolenie pokazało jeden proces od początku do końca. Każdy jego krok da się powtórzyć w zespole, a cała sztuka polega na zbudowaniu nawyku, nie na nauczeniu się instrukcji.</p>
+<div class="route" role="list" aria-label="Proces pracy z AI pokazany na szkoleniu">
+<div class="stop on" role="listitem"><div class="dot">1</div><div><b>Nagrywaj</b><span>rozmowy i spotkania to surowiec</span></div></div>
+<div class="stop" role="listitem"><div class="dot">2</div><div><b>Repozytorium</b><span>własna baza wiedzy, której nie ma w internecie</span></div></div>
+<div class="stop" role="listitem"><div class="dot">3</div><div><b>Skill</b><span>powtarzalna instrukcja na żądanie</span></div></div>
+<div class="stop" role="listitem"><div class="dot">4</div><div><b>MCP i RAG</b><span>bezpieczny dostęp do danych firmy</span></div></div>
+<div class="stop" role="listitem"><div class="dot">5</div><div><b>Rutyna</b><span>automat, który sam wysyła wyniki</span></div></div>
+<div class="stop on" role="listitem"><div class="dot">6</div><div><b>Wynik ze źródłami</b><span>prezentacja, której można zaufać</span></div></div>
+</div>
+<p class="small">Strzałki w prawo i w lewo albo przyciski na dole przełączają slajdy.</p>
+</div></section>
+
+<section class="slide"><div class="in">
+<span class="part">Myśl przewodnia</span>
+<h2>Przewagę daje Twoja wiedza i Twój nawyk, a nie lepszy prompt</h2>
+<div class="cols c2">
+<div>
+<p class="quote">„Unikalność jest w tym, czego internet nie zindeksował.”</p>
+<p>Modele uczą się na tych samych miliardach dokumentów, więc wszyscy dostajemy podobne odpowiedzi. Lepszych promptów nauczy się każdy. Nie skopiuje natomiast nikt naszych nagrań, dokumentacji, procedur i decyzji.</p>
+</div>
+<div class="tint">
+<h3>Metafora z Matrixa</h3>
+<p>Na początku filmu Neo cieszy się, że w sekundę umie kung‑fu. Tak dziś używamy czatu: „wygeneruj”, „przetłumacz”. Pod koniec filmu Neo widzi kod pod spodem świata. Taki jest cel: agent widzi system od środka, a my stajemy się jego współtwórcami, a nie tylko odbiorcami.</p>
+<p class="small">„Chciałbym, żebyście wyszli z nowym nawykiem bardziej niż z nową twardą wiedzą. Instrukcje się zmieniają.”</p>
+</div>
+</div>
+</div></section>
+
+<section class="slide"><div class="in">
+<span class="part">Część 1 · Wiedza i kontrola</span>
+<h2>Nagrywaj, gromadź i nie oddawaj całego myślenia na zewnątrz</h2>
+<div class="cols">
+<div class="box"><h3>Nagrywanie to pierwsza zasada</h3><p>Transkrypcja spotkania niczego nie gubi i od razu staje się materiałem dla AI. Prowadzący trzyma nagrania firmowych rozmów w jednym repozytorium i rozmawia z nimi, zamiast czytać notatki.</p></div>
+<div class="box"><h3>Wiedza ucieka z ludźmi</h3><p>Według przywołanego badania Deloitte około 60% wiedzy wychodzi z firmy razem z pracownikiem. Przykład z POC dla Orlenu: inżynierowie przechodzący na emeryturę zostali nagrani, a AI połączyło ich wypowiedzi ze starą dokumentacją z lat 70.–90.</p></div>
+<div class="box"><h3>Kto jest pracodawcą agenta?</h3><p>Jeśli procesy myślowe firmy żyją wyłącznie w chmurze big techów, dostawca może podnieść cenę albo wyłączyć usługę, a w firmie nie będzie już ludzi, którzy umieją to robić sami.</p></div>
+<div class="box k"><h3>Kompetencje miękkie zyskują</h3><p>Agenci przejmują back office, więc ludzie powinni być bardziej na froncie. Warto ćwiczyć opowiadanie, prezentowanie i rozmowę, bo tego AI za nas nie zrobi.</p></div>
+</div>
+</div></section>
+
+<section class="slide"><div class="in">
+<span class="part">Część 1 · Claude jako cyfrowa ręka</span>
+<h2>Agent w przeglądarce i na pulpicie oszczędza 30–40 minut dziennie</h2>
+<div class="cols c2">
+<div>
+<h3>Co ćwiczyliśmy</h3>
+<ul>
+<li><b>Claude w Chrome:</b> zbieranie metadanych ze strony (np. oferty z zakresu cen) i zapis do Excela.</li>
+<li><b>Przewodnik po trudnym systemie:</b> boczny panel w CRM, ERP, panelu DNS albo dzienniku szkolnym tłumaczy, co i gdzie kliknąć.</li>
+<li><b>Grupa kart:</b> gdy firmowa wersja nie pozwala przejąć pulpitu, dodaje się karty do grupy, po której porusza się Claude.</li>
+<li><b>Terminal:</b> Claude napisał komendę, która wypisała 611 otwartych kart i zrobiła z nich raport HTML. Tak samo da się porządkować zdjęcia czy eksporty z aplikacji.</li>
+</ul>
+</div>
+<div class="tint">
+<h3>Trzy bezpieczniki</h3>
+<ol class="steps">
+<li><b>Sesja nie jest trwała.</b> Po zamknięciu kart dostęp znika.</li>
+<li><b>Napisz „tylko czytaj, niczego nie zmieniaj”.</b> Wtedy agent nie wprowadza zmian.</li>
+<li><b>Konto tylko do odczytu.</b> Działa jak chiński mur: nawet przejęty ekran niczego nie zepsuje.</li>
+</ol>
+<p class="small">Dodatkowo: komercyjne modele same dopytują przed kasowaniem czy zmianą hasła. Nadal jednak trzeba czytać, co agent robi.</p>
+</div>
+</div>
+</div></section>
+
+<section class="slide"><div class="in">
+<span class="part">Część 1 · Sposób myślenia</span>
+<h2>Zacznij od ogółu, zbuduj szybko i weź odpowiedzialność za wynik</h2>
+<div class="cols">
+<div class="box"><h3>Od ogółu do szczegółu</h3><p>Zbyt precyzyjna instrukcja daje dokładnie to, o co prosiłeś, ale nic ponad to. Najpierw szeroka analiza, z której widać cały obraz z lotu ptaka, a dopiero potem zawężanie.</p></div>
+<div class="box"><h3>Zbuduj dwa domy zamiast planować jeden</h3><p>AI sprawia, że taniej jest szybko zbudować, obejrzeć i ewentualnie zbudować od nowa. Przy prawdziwych produktach plan nadal jest potrzebny, żeby nie stracić kontroli.</p></div>
+<div class="box b"><h3>Odpowiedzialność się kupuje</h3><p>AI nie weźmie odpowiedzialności i nikt go nie zwolni. Na rynku pracy zyskuje ten, kto weryfikuje i ocenia wyniki, angażuje się i bierze odpowiedzialność, a nie ten, kto zna najwięcej narzędzi.</p></div>
+<div class="box k"><h3>Wyrównaj poziom w zespole</h3><p>Manager, który umie AI, nie powinien irytować się „wolnymi” ludźmi, tylko ich nauczyć. Dostęp do narzędzi powinien być w firmie taki sam dla wszystkich, inaczej ludzie zaczną wynosić dane do domu.</p></div>
+</div>
+<p class="quote">„Jeżeli w życiu jestem leniwy i nie mam nawyków, AI będzie takie samo. Ono nas nie zbawi.”</p>
+</div></section>
+
+<section class="slide"><div class="in">
+<span class="part">Część 1 · Warsztat</span>
+<h2>Claude Code, GitHub i Lovable dają działającą aplikację w kilka minut</h2>
+<div class="cols c2">
+<div>
+<ol class="steps">
+<li><b>Repozytorium zakłada się przez Lovable,</b> a potem łączy z GitHubem. W odwrotnej kolejności się nie da.</li>
+<li><b>Claude Code w chmurze:</b> nowe środowisko, wybór repozytorium, opis aplikacji językiem naturalnym (vibe coding).</li>
+<li><b>Na koniec prosisz o pull request (PR).</b> Po scaleniu Lovable publikuje stronę bez kupowania serwera i konfigurowania DNS.</li>
+</ol>
+</div>
+<div class="tint">
+<h3>Ustawienia środowiska, które warto rozumieć</h3>
+<ul>
+<li><b>Dozwolone domeny:</b> agent w trybie kodowania widzi tylko strony wpisane w ustawieniach środowiska. Tryb czatu przegląda internet swobodniej.</li>
+<li><b>Sekrety i zmienne:</b> loginy do systemów zapisuje się jako zmienne środowiska, a nie w kodzie.</li>
+<li><b>Osobne konto dla agenta:</b> prowadzący założył „Claudiuszowi” osobny firmowy adres. W logach widać, co zrobił agent, a co człowiek.</li>
+</ul>
+</div>
+</div>
+</div></section>
+
+<section class="slide"><div class="in">
+<span class="part">Część 1 · RAG i skille</span>
+<h2>RAG daje kontrolę nad tym, co AI czyta, a skill daje powtarzalność</h2>
+<div class="cols c2">
+<div class="box">
+<h3>RAG (retrieval augmented generation)</h3>
+<ul>
+<li>Warstwa między danymi firmy a dowolnym modelem, komercyjnym albo open source.</li>
+<li>Pokazuje, które pliki agent przeczytał, na których się zatrzymał i ile kosztowało pytanie.</li>
+<li>Dzieli wiedzę na „małe jeziora danych” z uprawnieniami, np. umowy kadrowe widzą tylko dwie osoby z HR.</li>
+<li>Słabszy model open source połączony z RAG daje niezależność: to my wiemy wszystko o sobie, a nie dostawca.</li>
+<li>Konfiguracja zgodna z RODO i AI Act to świadoma decyzja biznesowa.</li>
+</ul>
+</div>
+<div class="box k">
+<h3>Skill</h3>
+<p>Definicja uczestników: „zbiór instrukcji, reguł, a czasem zasobów, który wywołujemy na żądanie”, żeby nie powtarzać tej samej instrukcji. Przykład z sali: skill pilnujący standardów UX i animacji przy projektowaniu stron.</p>
+<p>Skill można nagrać głosem w aplikacji Claude na telefonie.</p>
+<p class="small">Wniosek prowadzącego: AI jest najsilniejsze tam, gdzie ma strukturę, czyli w starych CRM‑ach, ERP‑ach i bazach danych, których interfejsu ludzie nie lubią.</p>
+</div>
+</div>
+</div></section>
+
+<section class="slide"><div class="in">
+<span class="part p2">Część 2 · MCP i automatyzacje</span>
+<h2>Próg wejścia jest niski: konektor i jedno polecenie to automat w 5 minut</h2>
+<div class="cols">
+<div class="box"><h3>MCP to złącze do danych</h3><p>Dodajesz w Claude: <b>Plugins → Connectors → nowy konektor</b>, wpisujesz adres serwera MCP z maila i potem w czacie piszesz „użyj MCP [nazwa]”. Właściciel decyduje, co wolno: np. tylko czytać formularze albo dodawać komunikaty.</p></div>
+<div class="box"><h3>Mail do wszystkich jednym poleceniem</h3><p>Prowadzący przez konektor poczty wysłał uczestnikom dane dostępowe jednym poleceniem. Ten sam schemat sprawdzi się jako „co tydzień nowy skill dla zespołu”.</p></div>
+<div class="box"><h3>Projekt z kontekstem</h3><p>Projekt w Claude z opisem i dodanymi plikami (add context) jest mocno sprofilowany. Wersja desktopowa przeszukuje też lokalny folder z pulpitu.</p></div>
+<div class="box b"><h3>Uwaga na koszty</h3><p>Polecenia wpisywane bezpośrednio w Lovable od razu zjadają kredyty. Taniej jest kodować przez Claude i GitHuba, a Lovable używać tylko do publikacji.</p></div>
+</div>
+</div></section>
+
+<section class="slide"><div class="in">
+<span class="part p2">Część 2 · Zadanie end-to-end</span>
+<h2>Na 22 nieznanych dokumentach zbudowaliśmy pełny cykl: analizę, źródła, skill i rutynę</h2>
+<div class="cols c2">
+<ol class="steps">
+<li><b>Analiza zbioru:</b> jakie są kategorie dokumentów, do czego służy cały zbiór, jakie z niego płyną wnioski.</li>
+<li><b>Prezentacja na 2 slajdy z cytatami i źródłami</b> (plik i strona), żeby czytelnik „nie czuł się zrobiony w balona”. Trzeba też wyłapać sprzeczności.</li>
+<li><b>Skill,</b> który na innym chaotycznym zbiorze zachowa tę samą strukturę, cytaty i wnioski.</li>
+<li><b>Rutyna (cron):</b> trzy maile z ciekawostkami z bazy, za pół godziny, za godzinę i za półtorej.</li>
+</ol>
+<div class="tint">
+<h3>Czego to uczy</h3>
+<p>Wymusza proces end-to-end: skill, rutyna i analiza danych razem, a nie pojedyncze pytania do czatu. Druga runda to ta sama prezentacja zrobiona przez MCP, żeby porównać pracę „na plikach” i „przez RAG”.</p>
+<p class="quote">„Widać, że nakrył nas na tym, że proces nie jest zakończony, i nie wymyśla.”</p>
+<p class="small">Dobry znak jakości: system przyznał, że zindeksował dopiero 9 z 22 dokumentów, zamiast zmyślać.</p>
+</div>
+</div>
+</div></section>
+
+<section class="slide"><div class="in">
+<span class="part p2">Część 2 · Claude czy RAG</span>
+<h2>Do pracy indywidualnej wystarczy Claude, do wspólnej wiedzy firmy potrzebny jest RAG</h2>
+<div class="tbl"><table>
+<thead><tr><th>Kryterium</th><th>Sam Claude (projekt, pliki)</th><th>RAG (np. Backup Brain) + MCP</th></tr></thead>
+<tbody>
+<tr><td>Kiedy</td><td>Własny projekt, kilkanaście dokumentów, szybki wynik</td><td>Wiele osób i cała firma na tych samych dokumentach</td></tr>
+<tr><td>Widoczność</td><td>Czarna skrzynka: nie wiadomo, co przeczytał</td><td>Widać tury wyszukiwania, użyte źródła, czas i koszt</td></tr>
+<tr><td>Typy danych</td><td>Głównie tekst i pliki</td><td>Tekst, PDF, Excel, JSON, audio i wideo dzielone na drobne fragmenty</td></tr>
+<tr><td>Uprawnienia</td><td>Konto prywatne, trudno dzielić bazy</td><td>Foldery i dostępy per osoba lub dział</td></tr>
+<tr><td>Tryby odpowiedzi</td><td>Czat</td><td>Szybka (mniej dokładna) albo pogłębiona analiza (2–15 min), w której agent sam decyduje</td></tr>
+<tr><td>Start</td><td>Od razu</td><td>Indeksowanie trwa godzinami, a system trzeba stroić</td></tr>
+</tbody></table></div>
+<div class="cols c2">
+<div class="box"><h3>Archiwum głosu</h3><p>Rozmowy, nagrania i wideo to dane bez struktury. RAG je porządkuje i robi z nich wiedzę przyjazną dla AI. Przykład: wszystkie nagrania sesji rady miasta Białystok, w których da się porównać wypowiedzi bez czytania uchwał.</p></div>
+<div class="box b"><h3>Lekcja z awarii</h3><p>Zbyt wiele jednoczesnych połączeń MCP i logowań położyło serwer. Infrastruktura ma limity, a indeksowanie wymaga czasu. W zespole trzeba to zaplanować i nie zakładać, że wszystko działa od pierwszej minuty.</p></div>
+</div>
+</div></section>
+
+<section class="slide"><div class="in">
+<span class="part fb">Feedback z rundy przed przerwą</span>
+<h2>Treść oceniono dobrze, a przeszkadzały dostępy, żargon i tempo</h2>
+<div class="cols c2">
+<div>
+<p class="small">Liczba wypowiedzi poruszających dany temat, policzona ręcznie z transkrypcji rundy (około 10 osób, jedna wypowiedź mogła dotyczyć kilku tematów).</p>
+<div class="bars" id="bars"></div>
+</div>
+<div>
+<p class="quote b">„Zablokowałem się przy tokenach do API i później już nie dogoniłem.”</p>
+<p class="quote b">„MCP pierwszy raz usłyszałem i w wyszukiwarce szukałem, co to jest.”</p>
+<p class="quote">„Dużo ciekawostek, otwiera horyzonty, jak wejść z automatyzacjami codziennych procesów.”</p>
+<p class="small">Sygnał ostrzegawczy z sali: zapytany o dysk Claude sięgnął po prywatny dysk uczestnika, a nie po folder szkoleniowy. Przed poleceniem trzeba sprawdzić, które konektory są podpięte.</p>
+</div>
+</div>
+</div></section>
+
+<section class="slide"><div class="in">
+<span class="part fb">Z feedbacku do działania</span>
+<h2>Nasze mikroszkolenie naprawi to, co przeszkadzało na dużym</h2>
+<div class="tbl"><table>
+<thead><tr><th>Co przeszkadzało</th><th>Co robimy inaczej</th></tr></thead>
+<tbody>
+<tr><td>Brak dostępów, blokady firmowe, tokeny API</td><td>Tydzień wcześniej wysyłamy listę kont i uprawnień do IT, a w dniu szkolenia robimy 10‑minutowy test logowania</td></tr>
+<tr><td>Żargon (MCP, RAG, skill, PR)</td><td>Na start słowniczek jednym zdaniem z codzienną analogią, a każdy skrót objaśniamy przy pierwszym użyciu</td></tr>
+<tr><td>Każdy robił inny projekt i miał inne problemy</td><td>Jedno wspólne ćwiczenie na tych samych danych, a dopiero potem własny przypadek</td></tr>
+<tr><td>Za szybko, uwaga podzielona</td><td>Plan ramowy na ekranie przez cały czas i jeden krok naraz, bez przechodzenia dalej, póki wszyscy nie skończą</td></tr>
+<tr><td>Mail przygotowawczy był za abstrakcyjny</td><td>Zaczynamy od gotowych przykładów z naszej pracy, bo dopiero przykład pokazuje, co jest możliwe</td></tr>
+<tr><td>Brak podsumowania</td><td>Na koniec jedna strona, czyli ten dokument, plus nagranie</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="slide"><div class="in">
+<span class="part">Co bierzemy do pracy</span>
+<h2>Sześć nawyków, które wdrażamy od jutra</h2>
+<div class="cols">
+<div class="box"><h3>Nagrywaj ważne rozmowy</h3><p>Spotkania projektowe i ustalenia z klientem trafiają jako transkrypcje do jednego wspólnego folderu.</p></div>
+<div class="box"><h3>Jedna powtarzalna czynność to jeden skill</h3><p>Jeśli trzeci raz piszesz tę samą instrukcję, zamień ją w skill i udostępnij zespołowi.</p></div>
+<div class="box"><h3>Agent tylko do odczytu na start</h3><p>W systemach firmowych zaczynamy od konta read‑only i polecenia „tylko czytaj”, a agent dostaje osobny login.</p></div>
+<div class="box"><h3>Zawsze źródło i cytat</h3><p>Każdy raport z AI podaje plik i stronę. Bez źródła nie przekazujemy wyniku dalej.</p></div>
+<div class="box"><h3>Jedna rutyna na tydzień</h3><p>Automat, który sam wysyła podsumowanie: maile, terminy, nowości w dokumentach.</p></div>
+<div class="box b"><h3>Ty odpowiadasz za wynik</h3><p>AI przygotowuje, a człowiek sprawdza, podpisuje i opowiada. Wynik prezentujemy sami, nie przez wysłany plik.</p></div>
+</div>
+</div></section>
+
+<section class="slide"><div class="in">
+<span class="part">Jak to wytłumaczyć innym</span>
+<h2>Każde pojęcie da się wyjaśnić jednym zdaniem i jedną analogią</h2>
+<div class="gloss">
+<div class="term"><b>Agent</b><em>Praktykant z dostępem do komputera.</em>Sam klika i czyta. Ty mówisz, co ma zrobić, i sprawdzasz efekt.</div>
+<div class="term"><b>Skill</b><em>Instrukcja stanowiskowa.</em>Raz spisany przepis, który agent stosuje za każdym razem tak samo.</div>
+<div class="term"><b>Konektor / MCP</b><em>Przejściówka do gniazdka.</em>Standardowe złącze, przez które Claude dostaje się do poczty, dysku czy bazy, tylko z dozwolonymi uprawnieniami.</div>
+<div class="term"><b>RAG</b><em>Bibliotekarz z katalogiem.</em>Szuka tylko w naszej bibliotece i pokazuje półkę i stronę, z której wziął odpowiedź.</div>
+<div class="term"><b>Rutyna</b><em>Budzik z zadaniem.</em>O ustalonej porze agent sam coś sprawdza i wysyła wynik.</div>
+<div class="term"><b>Repozytorium</b><em>Wspólny segregator z historią zmian.</em>Tu leży kod i wiedza, a każda zmiana ma autora.</div>
+<div class="term"><b>Pull request</b><em>Wniosek o akceptację.</em>Agent proponuje zmianę, a człowiek ją ogląda i zatwierdza.</div>
+<div class="term"><b>Zmienne środowiska</b><em>Lista wpuszczanych gości.</em>Spis stron i haseł, do których agent ma dostęp, i nic poza tym.</div>
+</div>
+</div></section>
+
+<section class="slide"><div class="in">
+<span class="part">Plan mikroszkolenia dla zespołu</span>
+<h2>45 minut, jedno wspólne ćwiczenie i jeden nawyk na wyjście</h2>
+<div class="cols c2">
+<div>
+<div class="agenda">
+<span class="t">0–5</span><span>Po co to robimy: nasza wiedza to przewaga, a odpowiedzialność zostaje przy nas</span>
+<span class="t">5–10</span><span>Słowniczek: osiem pojęć i osiem analogii z poprzedniego slajdu</span>
+<span class="t">10–20</span><span>Pokaz na żywo: Claude w przeglądarce w trybie „tylko czytaj” na naszym systemie</span>
+<span class="t">20–35</span><span>Wspólne ćwiczenie: te same 5 dokumentów, prezentacja na 2 slajdy z cytatami i źródłami</span>
+<span class="t">35–40</span><span>Zamieniamy ćwiczenie w skill i ustawiamy jedną rutynę</span>
+<span class="t">40–45</span><span>Każdy mówi na głos, jaki jeden nawyk wdraża w tym tygodniu</span>
+</div>
+</div>
+<div class="tint">
+<h3>Lista na tydzień przed</h3>
+<ul class="check">
+<li>Konto Claude (desktop i Chrome) u każdego uczestnika</li>
+<li>Zgoda IT na konektory: poczta, dysk, wspólny folder</li>
+<li>Konto tylko do odczytu w systemie do pokazu</li>
+<li>Pięć jawnych dokumentów do wspólnego ćwiczenia</li>
+<li>Słowniczek i plan wysłane mailem z przykładem, a nie tylko z poleceniem</li>
+<li>Nagrywanie spotkania włączone</li>
+</ul>
+</div>
+</div>
+</div></section>
+
+<section class="slide"><div class="in">
+<span class="part">Na koniec</span>
+<h2>Pierwszy krok w poniedziałek: nagraj jedno spotkanie i poproś o raport z cytatami</h2>
+<div class="cols c2">
+<div>
+<p class="lead">Nie trzeba od razu budować własnego RAG ani serwera MCP. Wystarczy pierwszy krok z trasy i ciekawość, by zapytać agenta, dlaczego mu nie wyszło.</p>
+<p class="quote">„Zrób po prostu. A jak nie wyjdzie, zapytaj, dlaczego nie wyszło.”</p>
+</div>
+<div class="box">
+<h3>Źródła tego materiału</h3>
+<ul class="small">
+<li>Transkrypcja szkolenia, część 1 (wstęp, przeglądarka i pulpit, GitHub i Lovable, RAG, skille)</li>
+<li>Transkrypcja szkolenia, część 2 (MCP, zadanie end-to-end, Claude a RAG)</li>
+<li>Transkrypcja rundy feedbacku przed przerwą</li>
+</ul>
+<p class="small">Liczby i przykłady (60% wiedzy, 611 kart, 9 z 22 dokumentów, 30–40 minut dziennie) pochodzą z wypowiedzi prowadzącego. Nie były osobno weryfikowane.</p>
+</div>
+</div>
+</div></section>
+
+</main>
+<nav class="nav" aria-label="Nawigacja slajdów">
+<button id="prev" type="button" aria-label="Poprzedni slajd">← Wstecz</button>
+<div class="prog" aria-hidden="true"><i id="bar"></i></div>
+<span class="cnt" id="cnt">1 / 16</span>
+<button id="next" type="button" aria-label="Następny slajd">Dalej →</button>
+</nav>
+<script>
+{
+const fb=[["Problemy techniczne i dostępy",7,0],["Prośba o jedno wspólne ćwiczenie",4,0],["Żargon i skróty (MCP, RAG)",4,0],["Za szybkie tempo, podzielona uwaga",3,0],["Brak planu ramowego i podsumowania",2,0],["Merytorycznie dobrze, otwiera horyzonty",6,1]];
+const max=Math.max(...fb.map(f=>f[1]));
+document.getElementById('bars').innerHTML=fb.map(([l,n,g])=>`<div class="bar"><span>${l}</span><span class="track"><span class="fill${g?' g':''}" style="width:${n/max*100}%;display:block"></span></span><span class="n">${n}</span></div>`).join('');
+const deck=document.getElementById('deck'),slides=[...deck.querySelectorAll('.slide')],prev=document.getElementById('prev'),next=document.getElementById('next'),cnt=document.getElementById('cnt'),bar=document.getElementById('bar');
+let cur=0;
+const go=i=>{i=Math.max(0,Math.min(slides.length-1,i));slides[i].scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',inline:'start',block:'nearest'})};
+const upd=()=>{cur=Math.round(deck.scrollLeft/deck.clientWidth);cnt.textContent=(cur+1)+' / '+slides.length;bar.style.width=((cur+1)/slides.length*100)+'%';prev.disabled=cur===0;next.disabled=cur===slides.length-1};
+deck.addEventListener('scroll',()=>requestAnimationFrame(upd),{passive:true});
+window.addEventListener('resize',upd);
+prev.onclick=()=>go(cur-1);next.onclick=()=>go(cur+1);
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(cur+1)}if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1)}});
+upd();
+}
+</script>
+</body>
+</html>

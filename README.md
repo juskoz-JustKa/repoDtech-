@@ -2,6 +2,16 @@
 
 Baza wiedzy o firmie **D-TECH sp. z o.o.** z Białegostoku. Firma zajmuje się usługami IT i oprogramowaniem dla przemysłu. Strona firmy: https://d-tech.com.pl/
 
+## Mikroszkolenie: AI w zespole (`/index.html`)
+
+W katalogu głównym repozytorium jest strona z prezentacją [index.html](index.html). Podsumowuje szkolenie z AI (część 1 i część 2) i rundę feedbacku przed przerwą. Zawiera:
+
+- najważniejsze wnioski z obu części szkolenia;
+- feedback uczestników i to, co z niego wynika;
+- mikroszkolenie dla zespołu: sześć nawyków do pracy, słowniczek z analogiami „jak to wytłumaczyć innym” i plan spotkania na 45 minut.
+
+Wystarczy otworzyć plik w przeglądarce. Slajdy przełącza się strzałkami albo przyciskami na dole.
+
 ## Spis treści
 
 | Plik | Zawartość |
