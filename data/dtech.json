@@ -1,0 +1,52 @@
+{
+  "stan_na": "2026-12-03",
+  "nazwa": "D-TECH sp. z o.o.",
+  "www": "https://d-tech.com.pl/",
+  "rejestr": {
+    "krs": "0000553490",
+    "nip": "9662097109",
+    "data_rejestracji_krs": "2015-04-15",
+    "kapital_zakladowy_pln": 330000,
+    "prezes_zarzadu": "Dorian Młodzianowski",
+    "uwaga": "Dane z rejestr.io, mogą być nieaktualne"
+  },
+  "dzialalnosc_od": 2007,
+  "zespol": "ponad 25 specjalistów (wg firmy); 11-50 (LinkedIn)",
+  "kontakt": {
+    "adres": "ul. Andersa 40A, 15-113 Białystok",
+    "email": "biuro@d-tech.com.pl",
+    "tel_biuro": "+48 791 155 157",
+    "tel_serwis": "+48 607 03 62 63",
+    "linkedin": "https://www.linkedin.com/company/d-tech-it-solutions"
+  },
+  "grupa_docelowa": "przedsiębiorstwa produkcyjne, instytucje publiczne",
+  "uslugi": [
+    "Wsparcie IT L1/L2 (on-site i zdalnie)",
+    "Outsourcing IT",
+    "Projektowanie i wdrażanie infrastruktury ICT",
+    "Zarządzanie infrastrukturą IT",
+    "Wirtualizacja i backup",
+    "Wdrożenia pracy zdalnej",
+    "Cyberbezpieczeństwo i audyty bezpieczeństwa",
+    "Audyt IT w przemyśle",
+    "Analiza procesowa i mapa drogowa ADMA",
+    "Prowadzenie projektów IT",
+    "Wdrożenia i integracje systemów (API, procedury bazodanowe, mosty integracyjne)",
+    "Aplikacje dedykowane",
+    "Dostawy sprzętu i oprogramowania"
+  ],
+  "produkty": {
+    "flexiMES": "System realizacji produkcji (MES): zlecenia, rejestracja produkcji, dane technologiczne, kontrola jakości, rejestracja przestojów, integracje",
+    "CyMMeS": "System utrzymania ruchu (CMMS): przeglądy, stan maszyn, części zamienne, dokumentacja, tryb mobilny i stacjonarny",
+    "flexiTOOL": "Narzędziownia i produkcja małoseryjna: zlecenia, czas pracy, kolorowa wizualizacja postępu, integracja z flexiMES",
+    "flexiVIEW": "Spersonalizowana platforma informacyjna",
+    "DT-IIOT": "Autorski kolektor danych: parametry pracy maszyn w czasie rzeczywistym, raporty wykorzystania i efektywności"
+  },
+  "marki_sprzetu": ["Dell", "Cisco", "MikroTik", "Ubiquiti"],
+  "partnerzy": [
+    {"nazwa": "Rosti Poland Sp. z o.o.", "opis": "umowa o współpracy i B+R, marzec 2020"},
+    {"nazwa": "Klaster Evoluma", "opis": "członkostwo od 2017"}
+  ],
+  "klienci": ["Rosti", "Masterpress", "Silikaty", "Puk", "Bianor Sp. z o.o.", "Nadleśnictwo Rajgród"],
+  "liczba_klientow_produkcyjnych": "ponad 50"
+}
