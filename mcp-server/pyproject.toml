@@ -1,0 +1,19 @@
+[project]
+name = "dtech-mcp"
+version = "0.1.0"
+description = "Serwer MCP udostępniający bazę wiedzy o firmie D-TECH sp. z o.o."
+requires-python = ">=3.10"
+dependencies = ["mcp>=1.2,<2"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+dtech-mcp = "dtech_mcp.server:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["dtech_mcp"]
