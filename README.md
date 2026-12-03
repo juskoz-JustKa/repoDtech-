@@ -25,3 +25,12 @@ Stan danych: **3 grudnia 2026**.
 Każdy fakt ma podane źródło. Opisy usług i produktów są streszczeniami, a nie pełnymi tekstami stron. Rozbieżności między źródłami opisuje plik [99-zrodla.md](baza-wiedzy/99-zrodla.md).
 
 Do pełnego scrapingu strony trzeba dodać host `d-tech.com.pl` do dozwolonych domen środowiska. Bazę można wtedy uzupełnić o pełne treści podstron.
+
+## Serwer MCP
+
+W katalogu [mcp-server/](mcp-server/) jest lokalny serwer MCP „dtech-wiedza”. Udostępnia tę bazę w Claude Desktop jako:
+- narzędzia: `szukaj`, `dane_firmy`, `kontakt`, `lista_uslug`, `lista_produktow`, `produkt`, `klienci_i_partnerzy`,
+- zasoby (pliki bazy),
+- prompt `porownaj_produkty`.
+
+Instalacja i konfiguracja: [mcp-server/README.md](mcp-server/README.md).
